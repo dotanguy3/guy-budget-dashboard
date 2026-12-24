@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Budget Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#687386;--line:#e7ebf2;--blue:#3559e0;--green:#11865b;--red:#d64242;--shadow:0 8px 28px #1720330b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial}
+header{background:#111b32;color:white;padding:24px max(22px,calc((100% - 1240px)/2));display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:24px;margin:0 0 3px}header p{margin:0;color:#bac4d8;font-size:13px}
+button,input,select{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.secondary{background:#edf1ff;color:#2946b5}button.ghost{background:transparent;color:inherit;border:1px solid #ffffff44}
+main{max-width:1240px;margin:24px auto;padding:0 20px 48px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.status{font-size:12px;color:var(--muted);margin-left:auto}.status.error{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.kpi .label{color:var(--muted);font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.05em}.kpi .value{font-size:27px;font-weight:760;margin:7px 0 2px;letter-spacing:-.03em}.kpi .sub{font-size:12px;color:var(--muted)}
+.section{margin-top:18px}.section h2{font-size:17px;margin:0 0 12px}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.chartbox{height:290px;position:relative}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.controls label{font-size:12px;color:var(--muted);display:flex;gap:7px;align-items:center}.controls input,.controls select,.settings input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:640px}.table th,.table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.table th:first-child,.table td:first-child{text-align:left}.table th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.table td:first-child{font-weight:620}.positive{color:var(--green)}.negative{color:var(--red)}
+.progress{height:7px;background:#edf0f5;border-radius:9px;overflow:hidden;margin-top:7px}.progress span{display:block;height:100%;background:var(--blue);border-radius:9px}
+.settings{display:none;margin:0 0 18px}.settings.open{display:block}.settings .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.settings input{min-width:240px;flex:1}.hint{font-size:12px;color:var(--muted);margin:9px 0 0}.pill{font-size:11px;border-radius:20px;background:#edf1ff;color:#314cb4;padding:4px 8px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:480px){main{padding:0 12px 32px}.grid{gap:9px}.card{padding:14px}.kpi .value{font-size:22px}header{padding:20px 16px}}
+</style>
+</head>
+<body>
+<header><div><h1>Family Budget</h1><p>Annual plan, spending trends and forward-looking projections</p></div><div style="display:flex;gap:8px"><button class="ghost" id="settingsBtn">Connect spreadsheet</button><button id="refreshBtn">Refresh data</button></div></header>
+<main>
+<section class="card settings" id="settings">
+  <h2>Google Sheets connection</h2>
+  <p class="hint">Paste the CSV export URL for the worksheet containing your budget. The sheet should keep the same column order as the screenshot: category, item, 2024, 2025, 2026 actual, variance, 2027 budget. The app reads columns A–G; the variance column is recalculated.</p>
+  <div class="row"><input id="csvUrl" placeholder="https://docs.google.com/spreadsheets/d/.../export?format=csv&gid=..."><button id="saveUrl">Save & load</button></div>
+  <p class="hint">For the quick-start setup, publish only this worksheet as CSV (Google Sheets → File → Share → Publish to web). Important: publishing makes the data readable by anyone with the link and may make it publicly accessible. Do not use this option if the sheet contains sensitive details; use the private-connection alternative in README.md.</p>
+</section>
+<div class="toolbar controls">
+  <label>Projection method <select id="method"><option value="budget">2027 budget pace</option><option value="runrate">2026 actual run rate</option><option value="blend">50% budget / 50% run rate</option></select></label>
+  <label>Currency <select id="currency"><option value="USD">USD ($)</option><option value="ILS">ILS (₪)</option><option value="EUR">EUR (€)</option></select></label>
+  <span class="status" id="status">Showing the sample data from your screenshot</span>
+</div>
+<div class="grid">
+ <div class="card kpi"><div class="label">2027 planned expenses</div><div class="value" id="planned">$0</div><div class="sub">Sum of category budgets</div></div>
+ <div class="card kpi"><div class="label">2026 actual expenses</div><div class="value" id="actual">$0</div><div class="sub" id="actualSub">Full-year actuals as entered</div></div>
+ <div class="card kpi"><div class="label">Plan vs. 2026 actual</div><div class="value" id="change">$0</div><div class="sub" id="changeSub">2027 budget compared with 2026</div></div>
+ <div class="card kpi"><div class="label">Projected 2027 expenses</div><div class="value" id="projected">$0</div><div class="sub" id="projectedSub">Based on selected method</div></div>
+</div>
+<div class="two section">
+ <div class="card"><h2>Annual expenses by year</h2><div class="chartbox"><canvas id="yearsChart"></canvas></div></div>
+ <div class="card"><h2>2027 budget by category</h2><div class="chartbox"><canvas id="categoryChart"></canvas></div></div>
+</div>
+<div class="card section"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Category breakdown</h2><span class="pill">All categories</span></div><div class="tablewrap"><table class="table"><thead><tr><th>Category / item</th><th>2026 actual</th><th>2027 budget</th><th>Change</th><th>Projected</th><th>Budget used</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="card section"><h2>Projection assumptions</h2><p class="hint" id="assumptionText">The budget-pace projection uses your 2027 annual budget as the estimate. Run-rate uses 2026 actuals as a comparison baseline. Blend averages those two figures. Since the source currently contains annual totals only, it does not invent monthly cash-flow projections.</p></div>
+<footer>Data is read-only in this dashboard. Edit your Google Sheet, then select “Refresh data”.</footer>
+</main>
+<script>
+const sample = [
+["Fixed Expenses","interview kickstart",0],["Fixed Expenses","subscriptions",1700],["Fixed Expenses","cleaning",6500],["Fixed Expenses","utility",6500],["Fixed Expenses","Rent",52000],["Fixed Expenses","kindergarten",0],["Fixed Expenses","internet",500],["Fixed Expenses","mobile",1500],["Fixed Expenses","Bank",250],
+["Food","Groceries",17000],["Food","Out",4000],["Transportation","treatment and repair",2000],["Transportation","parking",250],["Transportation","insurance",3200],["Transportation","public transport",300],["Transportation","Lease",6800],["Transportation","Gas",2000],
+["Living","anat",0],["Living","Medical one time",3000],["Living","gifts",4000],["Living","Donations",500],["Living","Unexpected",1500],["Living","Beauty",1500],["Living","Clothing",1500],
+["Kids","treatments",6500],["Kids","classes",16000],["Kids","ongoing",4300],["Kids","equipment",1700],["Kids","babysitter",0],["House","Things for house",6500],["Just for Fun","Trips",null],["Just for Fun","Entertainment",8500]
+];
+const hist = {
+"interview kickstart":[3600,300,0],"subscriptions":[1617.89,2448.26,2024.85],"cleaning":[5160,7005,5965],"utility":[4754.73,6117.51,7347.78],"Rent":[52363.96,52453.64,51721.99],"kindergarten":[23384.62,15769.1,95],"internet":[967.22,995,900.9],"mobile":[1819.63,1807.73,2740.32],"Bank":[194.75,180.78,383.93],"Groceries":[15709.07,16910.68,16940.65],"Out":[3880.21,5166.69,3511.87],"treatment and repair":[1189.38,1398.13,5770.11],"parking":[185.25,246.24,317.82],"insurance":[2594.91,3343.45,3128.78],"public transport":[570.86,243.55,314.81],"Lease":[5680.08,11000,28609.23],"Gas":[1425.28,2068.81,1797.17],"anat":[2750,938,0],"Medical one time":[1555.58,4255.95,6630.68],"gifts":[3274.92,4234.38,4674.25],"Donations":[556.69,490.77,252.84],"Unexpected":[1055.82,2827.72,1604.52],"Beauty":[1654.56,1504.86,1421.54],"Clothing":[2957.75,2272.08,1681.68],"treatments":[0,12370,6548.18],"classes":[12173.9,14396.62,19971.79],"ongoing":[4368.89,4187.26,4470.68],"equipment":[1639.98,1519.19,1847.68],"babysitter":[1575,1557,335],"Things for house":[7515.64,9710.33,6037.05],"Trips":[41315.9,24217.77,25572.74],"Entertainment":[8431.57,8721.65,7945.66]
+};
+let data=sample.map(([category,item,budget])=>({category,item,budget,years:hist[item]||[0,0,0]}));
+let charts={};let filteredCategory=null;
+const $=id=>document.getElementById(id);
+let currency="USD";
+function money(n){return new Intl.NumberFormat("en-US",{style:"currency",currency,maximumFractionDigits:0}).format(n||0)}
+function sum(a){return a.reduce((s,x)=>s+(Number(x)||0),0)}
+function totals(){return {y24:sum(data.map(x=>x.years[0])),y25:sum(data.map(x=>x.years[1])),y26:sum(data.map(x=>x.years[2])),budget:sum(data.map(x=>x.budget))}}
+function projection(x){let b=x.budget||0,r=x.years[2]||0;let m=$("method").value;return m==="runrate"?r:m==="blend"?(b+r)/2:b}
+function render(){
+ currency=$("currency").value;let t=totals(),p=sum(data.map(projection)),delta=t.budget-t.y26;
+ $("planned").textContent=money(t.budget);$("actual").textContent=money(t.y26);$("change").textContent=(delta>0?"+":"")+money(delta);$("change").className="value "+(delta>0?"negative":"positive");$("projected").textContent=money(p);
+ $("changeSub").textContent=(delta>0?"Increase of ":"Decrease of ")+money(Math.abs(delta))+" ("+(t.y26?Math.abs(delta)/t.y26*100:0).toFixed(1)+"%)";
+ $("projectedSub").textContent=$("method").selectedOptions[0].text;
+ const years=[t.y24,t.y25,t.y26,t.budget];
+ drawChart("yearsChart","bar",["2024","2025","2026 actual","2027 budget"],[{label:"Expenses",data:years}]);
+ let cats=[...new Set(data.map(x=>x.category))];let catVals=cats.map(c=>sum(data.filter(x=>x.category===c).map(x=>x.budget)));
+ drawChart("categoryChart","doughnut",cats,[{label:"2027 budget",data:catVals}]);
+ $("rows").innerHTML=data.filter(x=>!filteredCategory||x.category===filteredCategory).map(x=>{
+ let d=(x.budget||0)-(x.years[2]||0),proj=projection(x),used=x.budget?Math.max(0,Math.min(100,(x.years[2]||0)/x.budget*100)):0;
+ return `<tr><td>${esc(x.category)} · ${esc(x.item)}</td><td>${money(x.years[2])}</td><td>${money(x.budget)}</td><td class="${d>0?'negative':'positive'}">${d>0?'+':''}${money(d)}</td><td>${money(proj)}</td><td><div>${used.toFixed(0)}%</div><div class="progress"><span style="width:${used}%"></span></div></td></tr>`
+ }).join("");
+ $("assumptionText").textContent=$("method").value==="budget"?"Projection equals the 2027 budget entered in column G.":$("method").value==="runrate"?"Projection uses the 2026 actual annual amount as a baseline for 2027.": "Projection is the simple average of each item's 2027 budget and 2026 actual amount.";
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function drawChart(id,type,labels,sets){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),{type,data:{labels,datasets:sets.map(s=>({...s,borderWidth:0,borderRadius:type==="bar"?6:0}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type!=="bar",position:"bottom"}},scales:type==="bar"?{y:{beginAtZero:true,ticks:{callback:v=>money(v)}}}:{}}})}
+function parseBudget(csv){
+ let rows=Papa.parse(csv,{skipEmptyLines:true}).data;
+ // Find first row with year labels, usually the first row. Data rows start on row 2.
+ let out=[];
+ for(let i=1;i<rows.length;i++){let r=rows[i];if(!r||r.length<3)continue;let item=(r[1]||"").trim();if(!item)continue;
+ let nums=[r[2],r[3],r[4]].map(v=>Number(String(v??"").replace(/[$,]/g,""))||0);
+ let budget=Number(String(r[6]??"").replace(/[$,]/g,""));if(!Number.isFinite(budget))budget=0;
+ out.push({category:(r[0]||"").trim(),item,budget,years:nums});
+ }
+ if(!out.length)throw new Error("No budget rows found. Check the worksheet and column order.");return out;
+}
+async function refresh(){
+ let url=localStorage.getItem("budgetCsvUrl");if(!url){$("status").textContent="Showing sample data · connect your sheet to go live";return}
+ $("status").textContent="Loading spreadsheet…";$("status").className="status";
+ try{let res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);let csv=await res.text();data=parseBudget(csv);filteredCategory=null;$("status").textContent="Live data loaded · "+new Date().toLocaleTimeString();render()}
+ catch(e){$("status").textContent="Could not load sheet: "+e.message;$("status").className="status error"}
+}
+$("settingsBtn").onclick=()=>{$("settings").classList.toggle("open");$("csvUrl").value=localStorage.getItem("budgetCsvUrl")||""};
+$("saveUrl").onclick=()=>{let u=$("csvUrl").value.trim();if(!u)return;localStorage.setItem("budgetCsvUrl",u);refresh()};
+$("refreshBtn").onclick=refresh;
+["method","currency"].forEach(id=>$(id).addEventListener("change",render));
+render();if(localStorage.getItem("budgetCsvUrl"))refresh();
+</script>
+</body></html>
