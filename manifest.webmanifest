@@ -1,0 +1,19 @@
+{
+  "name": "Family Budget",
+  "short_name": "Family Budget",
+  "description": "Our 2027 family expense budget",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fb",
+  "theme_color": "#111b32",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
