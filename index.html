@@ -4,172 +4,101 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Family Budget 2027</title>
 <meta name="theme-color" content="#14213a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Family Budget">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Family Budget 2027</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 
 <style>
 :root {
-  --navy:#14213a;
-  --blue:#4263db;
-  --bg:#f5f7fb;
-  --text:#19243a;
-  --muted:#788397;
-  --line:#e9edf3;
-  --green:#13865b;
-  --red:#d94747;
+  --navy:#14213a; --blue:#4263db; --bg:#f4f6fa;
+  --text:#19243a; --muted:#788397; --line:#e9edf3;
+  --green:#13865b; --green-bg:#eaf7f0;
+  --red:#d94747; --red-bg:#fff0f0;
 }
 * {box-sizing:border-box}
 body {
-  margin:0;background:var(--bg);color:var(--text);
+  margin:0; background:var(--bg); color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   -webkit-font-smoothing:antialiased;
 }
-header {
-  background:var(--navy);color:white;
-  padding:22px 20px;
-  padding-top:max(22px,env(safe-area-inset-top));
-}
-.header-inner,main {max-width:900px;margin:auto}
-.header-inner {
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;
-}
+header {background:var(--navy);color:white;padding:22px 20px;padding-top:max(22px,env(safe-area-inset-top))}
+.header-inner,main {max-width:950px;margin:auto}
+.header-inner {display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand {display:flex;align-items:center;gap:12px}
-.logo {
-  width:45px;height:45px;border-radius:13px;
-  display:grid;place-items:center;
-  background:#ffffff18;font-size:25px;
-}
+.logo {width:45px;height:45px;border-radius:13px;display:grid;place-items:center;background:#ffffff18;font-size:25px}
 h1 {font-size:20px;margin:0}
 .subtitle {font-size:12px;color:#bdc8da;margin-top:4px}
-button {
-  border:1px solid #ffffff35;border-radius:9px;
-  padding:10px 13px;background:#ffffff18;
-  color:white;font-weight:650;cursor:pointer;
-}
+button {border:1px solid #ffffff35;border-radius:9px;padding:10px 13px;background:#ffffff18;color:white;font-weight:650;cursor:pointer}
 button:disabled {opacity:.5}
 main {padding:23px 18px 40px}
-.card {
-  background:white;border:1px solid var(--line);
-  border-radius:16px;padding:20px;
-  box-shadow:0 4px 18px #18223808;
-}
-.hero {
-  background:var(--navy);color:white;
-  padding:26px;margin-bottom:13px;
-}
-.eyebrow {
-  font-size:11px;letter-spacing:1px;
-  text-transform:uppercase;font-weight:700;opacity:.7;
-}
-.total {
-  font-size:clamp(38px,8vw,52px);
-  font-weight:750;letter-spacing:-2px;margin:9px 0 4px;
-}
+.card {background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 18px #18223808;min-width:0}
+.hero {background:var(--navy);color:white;padding:26px;margin-bottom:13px}
+.eyebrow {font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;opacity:.7}
+.total {font-size:clamp(38px,8vw,52px);font-weight:750;letter-spacing:-2px;margin:9px 0 4px}
 .hero-sub {font-size:12px;color:#bdc8da}
-.overall-progress {
-  height:10px;background:#ffffff25;
-  border-radius:20px;overflow:hidden;margin-top:18px;
-}
-.overall-fill {height:100%;background:#69d6a6;width:0}
-.overall-stats {
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:15px;margin-top:19px;
-}
+.hero-progress,.track {height:10px;border-radius:20px;overflow:hidden}
+.hero-progress {background:#ffffff25;margin-top:19px}
+.hero-fill {height:100%;background:#69d6a6;width:0;border-radius:20px}
+.hero-stats,.grid-two {display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:19px}
 .stat-label {font-size:11px;color:#bdc8da}
 .stat-value {font-size:23px;font-weight:750;margin-top:5px}
-.metrics {
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:12px;margin-bottom:17px;
-}
+.grid-two {gap:12px;margin:0 0 16px}
 .metric-label {font-size:12px;color:var(--muted)}
-.metric-value {font-size:22px;font-weight:750;margin-top:6px}
+.metric-value {font-size:22px;font-weight:750;margin-top:7px}
+.metric-description {font-size:11px;color:var(--muted);margin-top:5px}
+.section-heading,.details-head {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
 .section-title {font-size:16px;font-weight:750;margin:0}
 .section-sub {font-size:12px;color:var(--muted);margin-top:5px}
-.category-list {display:grid;gap:12px;margin-top:19px}
-.category {
-  border:1px solid var(--line);border-radius:13px;
-  padding:16px;cursor:pointer;
-  transition:border-color .15s;
-}
+.projection-card {margin-bottom:16px}
+.projection-total {display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:17px}
+.projection-number {font-size:29px;font-weight:800;letter-spacing:-1px;margin-top:6px}
+.projection-difference {text-align:right}
+.difference-number {font-size:19px;font-weight:800}
+.good {color:var(--green)} .bad {color:var(--red)} .neutral {color:var(--muted)}
+.pill {display:inline-block;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:750;white-space:nowrap}
+.status-good {background:var(--green-bg);color:var(--green)}
+.status-bad {background:var(--red-bg);color:var(--red)}
+.status-neutral {background:#eef1f6;color:var(--muted)}
+.track {background:#edf0f6}
+.fill {height:100%;width:0;border-radius:20px;background:var(--green)}
+.fill.over {background:var(--red)}
+.legend,.category-stats {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:11px;color:var(--muted)}
+.category-list {display:grid;gap:11px}
+.category {border:1px solid var(--line);border-radius:13px;padding:16px;cursor:pointer}
 .category:hover {border-color:#aab9f2}
-.category-top {
-  display:flex;justify-content:space-between;
-  align-items:flex-start;gap:12px;
-}
-.category-name {font-size:14px;font-weight:700}
-.remaining {text-align:right}
-.remaining-value {font-size:17px;font-weight:750}
-.remaining-label {font-size:10px;color:var(--muted);margin-top:2px}
-.progress-track {
-  height:9px;background:#edf0f6;
-  border-radius:20px;overflow:hidden;margin-top:15px;
-}
-.progress-fill {
-  height:100%;width:0;background:var(--blue);
-  border-radius:20px;transition:width .3s;
-}
-.progress-fill.over {background:var(--red)}
-.category-stats {
-  display:flex;justify-content:space-between;
-  gap:8px;flex-wrap:wrap;margin-top:9px;
-  font-size:11px;color:var(--muted);
-}
-.category-stats strong {color:var(--text)}
 .category.over {border-color:#f2caca}
-.category.over .remaining-value {color:var(--red)}
-.category.over .remaining-label {color:var(--red)}
-.category.over .progress-fill {background:var(--red)}
-.badge {
-  display:inline-block;padding:4px 8px;
-  border-radius:20px;background:#eef1ff;
-  color:var(--blue);font-size:10px;font-weight:700;
-}
-.badge.over {background:#fff0f0;color:var(--red)}
+.category-top {display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.category-name {font-size:14px;font-weight:750}
+.remaining {text-align:right}
+.remaining-value {font-size:17px;font-weight:800}
+.remaining-label {font-size:10px;color:var(--muted);margin-top:3px}
+.category .track {height:9px;margin-top:15px}
+.progress-fill {height:100%;width:0;background:var(--blue);border-radius:20px}
+.progress-fill.over {background:var(--red)}
+.category-stats strong {color:var(--text)}
+.category-projection {border-top:1px solid var(--line);margin-top:13px;padding-top:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.projection-label {font-size:11px;color:var(--muted)}
+.projection-value {font-size:13px;font-weight:750}
 .details {margin-top:16px}
-.details-head {
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;flex-wrap:wrap;
-  margin-bottom:15px;
-}
-select {
-  padding:9px 11px;border:1px solid var(--line);
-  border-radius:9px;background:white;color:var(--text);
-  font:inherit;font-size:12px;
-}
-.table-wrap {overflow-x:auto}
+.details-head {align-items:center;margin-bottom:15px}
+select {padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit;font-size:12px}
+.table-wrap {overflow-x:auto;-webkit-overflow-scrolling:touch}
 table {width:100%;border-collapse:collapse;font-size:13px}
-th,td {
-  padding:12px 8px;border-bottom:1px solid var(--line);
-  text-align:right;
-}
+th,td {padding:12px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child {text-align:left}
-th {
-  font-size:10px;color:var(--muted);
-  text-transform:uppercase;letter-spacing:.4px;
-}
-td:first-child {font-weight:600}
-tfoot td {font-weight:750;border-bottom:0}
-.status {
-  text-align:center;font-size:11px;
-  color:var(--muted);margin:16px 0 0;
-}
+th {font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+td:first-child,tfoot td {font-weight:650}
+tfoot td {border-bottom:0}
+.status {text-align:center;font-size:11px;color:var(--muted);margin:16px 0 0}
 .status.error {color:var(--red)}
 .status.success {color:var(--green)}
-.note {
-  font-size:11px;color:var(--muted);
-  line-height:1.6;text-align:center;margin-top:17px;
-}
+.note {font-size:11px;color:var(--muted);line-height:1.6;text-align:center;margin-top:17px}
 .empty {padding:25px;text-align:center;color:var(--muted)}
-footer {
-  text-align:center;padding:20px;
-  color:var(--muted);font-size:11px;
-}
+footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
 @media(max-width:500px) {
   main {padding:15px 12px 30px}
   .card {padding:16px}
@@ -178,6 +107,7 @@ footer {
   .category-name {font-size:13px}
   .remaining-value {font-size:16px}
   .metric-value {font-size:20px}
+  .projection-number {font-size:25px}
   th,td {padding:11px 5px;font-size:12px}
 }
 </style>
@@ -198,43 +128,62 @@ footer {
 </header>
 
 <main>
-
   <section class="card hero">
     <div class="eyebrow">2027 annual budget</div>
     <div class="total" id="totalBudget">—</div>
     <div class="hero-sub">Total planned household expenses</div>
-
-    <div class="overall-progress">
-      <div class="overall-fill" id="overallFill"></div>
-    </div>
-
-    <div class="overall-stats">
-      <div>
-        <div class="stat-label">Spent so far</div>
-        <div class="stat-value" id="totalSpent">Not connected</div>
-      </div>
-      <div>
-        <div class="stat-label">Remaining</div>
-        <div class="stat-value" id="totalRemaining">—</div>
-      </div>
+    <div class="hero-progress"><div class="hero-fill" id="overallFill"></div></div>
+    <div class="hero-stats">
+      <div><div class="stat-label">Spent so far</div><div class="stat-value" id="totalSpent">—</div></div>
+      <div><div class="stat-label">Budget remaining</div><div class="stat-value" id="totalRemaining">—</div></div>
     </div>
   </section>
 
-  <section class="metrics">
+  <section class="grid-two">
     <div class="card">
       <div class="metric-label">Annual budget</div>
       <div class="metric-value" id="annualMetric">—</div>
+      <div class="metric-description">Planned for 2027</div>
     </div>
     <div class="card">
-      <div class="metric-label">Actual spending</div>
+      <div class="metric-label">Actual expenses</div>
       <div class="metric-value" id="spentMetric">—</div>
+      <div class="metric-description">YNAB · January 1 onward</div>
+    </div>
+  </section>
+
+  <section class="card projection-card">
+    <div class="section-heading">
+      <div>
+        <h2 class="section-title">Year-end projection</h2>
+        <div class="section-sub">Based on your spending pace since January 1</div>
+      </div>
+      <span class="pill status-neutral" id="globalStatus">Awaiting data</span>
+    </div>
+    <div class="projection-total">
+      <div>
+        <div class="metric-label">Projected 2027 expenses</div>
+        <div class="projection-number" id="projectedTotal">—</div>
+      </div>
+      <div class="projection-difference">
+        <div class="metric-label">Expected difference</div>
+        <div class="difference-number neutral" id="projectedDifference">—</div>
+        <div class="metric-description" id="projectedPercentage"></div>
+      </div>
+    </div>
+    <div class="track"><div class="fill" id="projectionFill"></div></div>
+    <div class="legend">
+      <span>Annual budget: <strong id="projectionBudget">—</strong></span>
+      <span id="projectionDays">—</span>
     </div>
   </section>
 
   <section class="card">
-    <h2 class="section-title">Category progress</h2>
-    <div class="section-sub">
-      See how much each category has spent and how much is left.
+    <div class="section-heading">
+      <div>
+        <h2 class="section-title">Category progress</h2>
+        <div class="section-sub">Actual spending, remaining budget and projected year-end result</div>
+      </div>
     </div>
     <div class="category-list" id="categories">
       <div class="empty">Loading budget...</div>
@@ -245,228 +194,237 @@ footer {
     <div class="details-head">
       <div>
         <h2 class="section-title">Expense breakdown</h2>
-        <div class="section-sub">Annual budget by individual expense</div>
+        <div class="section-sub">Individual 2027 budget items</div>
       </div>
       <select id="filter" onchange="renderItems()">
         <option value="">All categories</option>
       </select>
     </div>
-
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Expense</th>
-            <th>Budget</th>
-            <th>Monthly</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Expense</th><th>Annual budget</th><th>Monthly average</th></tr></thead>
         <tbody id="items"></tbody>
-        <tfoot>
-          <tr>
-            <td>Total</td>
-            <td id="filteredTotal">—</td>
-            <td id="filteredMonthly">—</td>
-          </tr>
-        </tfoot>
+        <tfoot><tr><td>Total</td><td id="filteredTotal">—</td><td id="filteredMonthly">—</td></tr></tfoot>
       </table>
     </div>
   </section>
 
-  <div class="status" id="status">
-    Connecting to Google Sheets...
-  </div>
-
+  <div class="status" id="status">Connecting to Google Sheets...</div>
   <div class="note">
-    Budgets are loaded from Google Sheets.
-    Actual expenses will be synchronized with YNAB
-    after the secure connection is configured.
+    Budget data loads automatically from Google Sheets.
+    Actual spending and projections will become available once the secure YNAB connection is configured.
+    Projections are estimates based on year-to-date spending, not guarantees.
   </div>
-
 </main>
 
 <footer>Family Budget · 2027</footer>
 
 <script>
-const SHEET_ID =
-  "1GYD4CzfsC0cvErinK4geiJ2Q4Ojt6qqkOUYumWJHupg";
+const SHEET_ID = "1GYD4CzfsC0cvErinK4geiJ2Q4Ojt6qqkOUYumWJHupg";
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
 
-const SHEET_URL =
-  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
-
-// Actual spending remains unavailable until YNAB is securely connected.
-// Values will be positive expense amounts, in the same currency as the budget.
+// YNAB will populate this object later.
+// Category names must exactly match the spreadsheet.
+// Example: { "Food": 12000, "Kids": 9000 }
 let actualsByCategory = null;
 let expenses = [];
 let refreshing = false;
 
-const money = n =>
-  "$" + Math.round(n).toLocaleString("en-US");
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const sum = items => items.reduce((total,item) => total + item.budget,0);
 
-const sum = list =>
-  list.reduce((a,x)=>a+x.budget,0);
-
-function escapeHTML(v) {
-  return String(v ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  })[c]);
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
 }
 
 function parseCSV(text) {
-  const rows=[];
-  let row=[],field="",quoted=false;
+  const rows = [];
+  let row = [], field = "", quoted = false;
 
-  for(let i=0;i<text.length;i++) {
-    const c=text[i];
-
-    if(quoted) {
-      if(c==='"' && text[i+1]==='"') {
-        field+='"';i++;
-      } else if(c==='"') {
-        quoted=false;
-      } else field+=c;
-    } else {
-      if(c==='"') quoted=true;
-      else if(c===',') {
-        row.push(field);field="";
-      } else if(c==='\n') {
-        row.push(field);rows.push(row);
-        row=[];field="";
-      } else if(c!=='\r') field+=c;
-    }
+  for (let i=0; i<text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i+1] === '"') { field += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ""; }
+    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ""; }
+    else if (c !== '\r') field += c;
   }
 
   row.push(field);
-  if(row.some(x=>x.trim())) rows.push(row);
+  if (row.some(value => value.trim())) rows.push(row);
   return rows;
 }
 
+// Spreadsheet columns: A = category, B = expense, G = 2027 budget.
 function parseBudget(csv) {
-  const rows=parseCSV(csv.replace(/^\uFEFF/,""));
-  const result=[];
+  const rows = parseCSV(csv.replace(/^\uFEFF/, ""));
+  const result = [];
 
-  for(let i=1;i<rows.length;i++) {
-    const r=rows[i];
-    if(!r || r.length<7) continue;
+  for (const row of rows.slice(1)) {
+    if (row.length < 7) continue;
 
-    const category=String(r[0]||"").trim();
-    const name=String(r[1]||"").trim();
+    const category = String(row[0] || "").trim();
+    const name = String(row[1] || "").trim();
+    const raw = String(row[6] ?? "").replace(/[$,\s]/g, "");
+    const budget = raw === "" ? 0 : Number(raw);
 
-    if(!category || !name) continue;
-    if(category.length>45 || name.length>90) continue;
-    if(/[{}<>;]/.test(category)) continue;
-    if(/\b(function|prototype|Object|var n=|return)\b/i.test(name)) continue;
-
-    const raw=String(r[6]??"").replace(/[$,\s]/g,"");
-    const budget=raw===""?0:Number(raw);
-
-    if(!Number.isFinite(budget)) continue;
+    if (!category || !name || category.length > 45 || name.length > 90) continue;
+    if (/[{}<>;]/.test(category) || !Number.isFinite(budget) || budget < 0) continue;
 
     result.push({category,name,budget});
   }
 
-  if(!result.length) throw new Error("No valid budget rows found.");
+  if (!result.length) throw new Error("No valid 2027 budget rows found.");
   return result;
 }
 
-function getCategoryActual(category) {
-  if(!actualsByCategory) return null;
+function getYearProgress() {
+  const start = new Date(2027,0,1);
+  const end = new Date(2028,0,1);
+  const today = new Date();
+  const current = new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  const daysInYear = Math.round((end-start)/86400000);
+
+  if (current < start) return {started:false,elapsed:0,total:daysInYear,fraction:0};
+
+  const elapsed = current >= end
+    ? daysInYear
+    : Math.floor((current-start)/86400000)+1;
+
+  return {started:true,elapsed,total:daysInYear,fraction:elapsed/daysInYear};
+}
+
+function actualFor(category) {
+  if (actualsByCategory === null) return null;
   return Number(actualsByCategory[category] ?? 0);
 }
 
+function projectionFor(actual, progress) {
+  return actual === null || !progress.started
+    ? null
+    : actual / progress.fraction;
+}
+
+function statusFor(projected,budget) {
+  if (projected === null) return ["Awaiting data","status-neutral"];
+  return projected > budget
+    ? ["Over budget","status-bad"]
+    : ["On track","status-good"];
+}
+
 function render() {
-  const groups=[...new Set(expenses.map(x=>x.category))];
-  const budget=sum(expenses);
+  const categories = [...new Set(expenses.map(item => item.category))];
+  const budget = sum(expenses);
+  const progress = getYearProgress();
+  const available = actualsByCategory !== null;
 
-  const actualAvailable=actualsByCategory!==null;
-
-  const actual=actualAvailable
-    ? groups.reduce((a,c)=>a+(getCategoryActual(c)??0),0)
+  const actual = available
+    ? categories.reduce((total,category) => total + actualFor(category),0)
     : null;
 
-  const remaining=actualAvailable?budget-actual:null;
-  const percent=actualAvailable && budget>0
-    ? actual/budget*100 : 0;
+  const remaining = actual === null ? null : budget-actual;
+  const projected = projectionFor(actual,progress);
+  const difference = projected === null ? null : budget-projected;
 
-  document.getElementById("totalBudget").textContent=money(budget);
-  document.getElementById("annualMetric").textContent=money(budget);
+  // Overall budget summary
+  document.getElementById("totalBudget").textContent = money(budget);
+  document.getElementById("annualMetric").textContent = money(budget);
+  document.getElementById("totalSpent").textContent = actual === null ? "Not connected" : money(actual);
+  document.getElementById("spentMetric").textContent = actual === null ? "—" : money(actual);
+  document.getElementById("totalRemaining").textContent = remaining === null ? "—" : money(remaining);
+  document.getElementById("overallFill").style.width =
+    actual === null || budget <= 0 ? "0%" : Math.max(0,Math.min(100,actual/budget*100))+"%";
 
-  document.getElementById("totalSpent").textContent=
-    actualAvailable?money(actual):"Not connected";
+  // Global year-end projection
+  const [globalLabel,globalClass] = statusFor(projected,budget);
+  const globalStatus = document.getElementById("globalStatus");
+  globalStatus.textContent = globalLabel;
+  globalStatus.className = "pill "+globalClass;
 
-  document.getElementById("spentMetric").textContent=
-    actualAvailable?money(actual):"—";
+  document.getElementById("projectedTotal").textContent = projected === null ? "—" : money(projected);
 
-  document.getElementById("totalRemaining").textContent=
-    actualAvailable?money(remaining):"—";
+  const differenceElement = document.getElementById("projectedDifference");
+  differenceElement.textContent = difference === null ? "—" :
+    (difference >= 0 ? "+" : "−")+money(Math.abs(difference));
+  differenceElement.className = "difference-number "+
+    (difference === null ? "neutral" : difference >= 0 ? "good" : "bad");
 
-  document.getElementById("overallFill").style.width=
-    actualAvailable?Math.max(0,Math.min(100,percent))+"%":"0%";
+  document.getElementById("projectedPercentage").textContent =
+    difference === null || budget <= 0 ? "" : (Math.abs(difference)/budget*100).toFixed(1)+"% of budget";
 
-  document.getElementById("categories").innerHTML=
-    groups.map(category=>{
-      const categoryExpenses=expenses.filter(x=>x.category===category);
-      const categoryBudget=sum(categoryExpenses);
-      const spent=getCategoryActual(category);
-      const left=spent===null?null:categoryBudget-spent;
-      const ratio=spent===null?0:
-        (categoryBudget>0?spent/categoryBudget*100:0);
-      const over=left!==null && left<0;
-      const width=spent===null?0:Math.min(100,Math.max(0,ratio));
+  document.getElementById("projectionBudget").textContent = money(budget);
+  document.getElementById("projectionDays").textContent = progress.started
+    ? `${progress.elapsed} of ${progress.total} days`
+    : "Starts January 1, 2027";
 
-      return `
-        <div class="category ${over?"over":""}"
-             data-category="${escapeHTML(category)}">
-          <div class="category-top">
-            <div>
-              <div class="category-name">${escapeHTML(category)}</div>
-              <div style="margin-top:6px">
-                <span class="badge ${over?"over":""}">
-                  ${spent===null?"YNAB not connected":
-                    over?"Over budget":ratio.toFixed(0)+"% spent"}
-                </span>
-              </div>
+  const projectionFill = document.getElementById("projectionFill");
+  projectionFill.style.width = projected === null || budget <= 0
+    ? "0%" : Math.min(100,Math.max(0,projected/budget*100))+"%";
+  projectionFill.className = "fill"+(difference !== null && difference < 0 ? " over" : "");
+
+  // Category cards
+  document.getElementById("categories").innerHTML = categories.map(category => {
+    const categoryBudget = sum(expenses.filter(item => item.category === category));
+    const spent = actualFor(category);
+    const left = spent === null ? null : categoryBudget-spent;
+    const ratio = spent === null ? null : categoryBudget > 0 ? spent/categoryBudget*100 : (spent > 0 ? Infinity : 0);
+    const forecast = projectionFor(spent,progress);
+    const forecastDiff = forecast === null ? null : categoryBudget-forecast;
+    const over = left !== null && left < 0;
+    const forecastOver = forecastDiff !== null && forecastDiff < 0;
+
+    const forecastText = forecast === null ? "Awaiting YNAB" :
+      forecastOver ? "Projected over by "+money(-forecastDiff) :
+      "Projected under by "+money(forecastDiff);
+
+    return `
+      <div class="category ${over?"over":""}" data-category="${escapeHTML(category)}">
+        <div class="category-top">
+          <div>
+            <div class="category-name">${escapeHTML(category)}</div>
+            <div style="margin-top:7px">
+              <span class="pill ${spent===null?"status-neutral":over?"status-bad":"status-good"}">
+                ${spent===null?"YNAB not connected":over?"Over budget":ratio.toFixed(1)+"% spent"}
+              </span>
             </div>
-            <div class="remaining">
-              <div class="remaining-value">
-                ${left===null?"—":money(Math.abs(left))}
-              </div>
-              <div class="remaining-label">
-                ${left===null?"Actual unavailable":
-                  over?"Over budget":"Remaining"}
-              </div>
-            </div>
           </div>
-
-          <div class="progress-track">
-            <div class="progress-fill ${over?"over":""}"
-                 style="width:${width}%"></div>
+          <div class="remaining">
+            <div class="remaining-value">${left===null?"—":left<0?"−"+money(-left):money(left)}</div>
+            <div class="remaining-label">${left===null?"Actual unavailable":over?"Over budget":"Budget remaining"}</div>
           </div>
+        </div>
+        <div class="track"><div class="progress-fill ${over?"over":""}" style="width:${ratio===null||!Number.isFinite(ratio)?0:Math.max(0,Math.min(100,ratio))}%"></div></div>
+        <div class="category-stats">
+          <span>Spent: <strong>${spent===null?"—":money(spent)}</strong></span>
+          <span>Budget: <strong>${money(categoryBudget)}</strong></span>
+        </div>
+        <div class="category-projection">
+          <span class="projection-label">Year-end projection</span>
+          ${forecast===null
+            ? `<span class="pill status-neutral">${forecastText}</span>`
+            : `<span class="projection-value">${money(forecast)}</span>
+               <span class="pill ${forecastOver?"status-bad":"status-good"}">${forecastText}</span>`}
+        </div>
+      </div>`;
+  }).join("");
 
-          <div class="category-stats">
-            <span>Spent: <strong>${spent===null?"—":money(spent)}</strong></span>
-            <span>Budget: <strong>${money(categoryBudget)}</strong></span>
-          </div>
-        </div>`;
-    }).join("");
+  // Category filter
+  const filter = document.getElementById("filter");
+  const previous = filter.value;
+  filter.innerHTML = '<option value="">All categories</option>'+
+    categories.map(category => `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`).join("");
+  filter.value = categories.includes(previous) ? previous : "";
 
-  const filter=document.getElementById("filter");
-  const previous=filter.value;
-
-  filter.innerHTML=
-    '<option value="">All categories</option>'+
-    groups.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
-
-  filter.value=groups.includes(previous)?previous:"";
-
-  document.querySelectorAll(".category").forEach(el=>{
-    el.onclick=()=>{
-      filter.value=el.dataset.category;
+  document.querySelectorAll(".category").forEach(element => {
+    element.onclick = () => {
+      filter.value = element.dataset.category;
       renderItems();
-      document.querySelector(".details").scrollIntoView({
-        behavior:"smooth",block:"start"
-      });
+      document.querySelector(".details").scrollIntoView({behavior:"smooth",block:"start"});
     };
   });
 
@@ -474,77 +432,65 @@ function render() {
 }
 
 function renderItems() {
-  const selected=document.getElementById("filter").value;
-  const list=expenses.filter(x=>!selected||x.category===selected);
-  const total=sum(list);
+  const selected = document.getElementById("filter").value;
+  const items = expenses.filter(item => !selected || item.category === selected);
+  const total = sum(items);
 
-  document.getElementById("items").innerHTML=list.map(x=>`
+  document.getElementById("items").innerHTML = items.map(item => `
     <tr>
-      <td>${escapeHTML(x.name)}</td>
-      <td>${money(x.budget)}</td>
-      <td>${money(x.budget/12)}</td>
-    </tr>
-  `).join("");
+      <td>${escapeHTML(item.name)}</td>
+      <td>${money(item.budget)}</td>
+      <td>${money(item.budget/12)}</td>
+    </tr>`).join("");
 
-  document.getElementById("filteredTotal").textContent=money(total);
-  document.getElementById("filteredMonthly").textContent=money(total/12);
+  document.getElementById("filteredTotal").textContent = money(total);
+  document.getElementById("filteredMonthly").textContent = money(total/12);
 }
 
 async function loadBudget() {
-  if(refreshing)return;
-  refreshing=true;
+  if (refreshing) return;
+  refreshing = true;
 
-  const status=document.getElementById("status");
-  const button=document.getElementById("refreshButton");
-
-  button.disabled=true;
-  status.className="status";
-  status.textContent="Refreshing 2027 budget...";
+  const status = document.getElementById("status");
+  const button = document.getElementById("refreshButton");
+  button.disabled = true;
+  status.className = "status";
+  status.textContent = "Refreshing 2027 budget...";
 
   try {
-    const response=await fetch(
-      SHEET_URL+"&_="+Date.now(),
-      {cache:"no-store"}
-    );
+    const response = await fetch(SHEET_URL+"&_="+Date.now(),{cache:"no-store"});
+    if (!response.ok) throw new Error("Google Sheets access failed");
 
-    if(!response.ok) throw new Error("Google Sheets access failed");
+    const csv = await response.text();
+    if (csv.trimStart().startsWith("<")) throw new Error("Spreadsheet returned a sign-in page");
 
-    const csv=await response.text();
-
-    if(csv.trimStart().startsWith("<")) {
-      throw new Error("Spreadsheet returned a sign-in page");
-    }
-
-    expenses=parseBudget(csv);
+    expenses = parseBudget(csv);
     render();
 
-    status.className="status success";
-    status.textContent=
-      "Budget updated from Google Sheets · "+
-      new Date().toLocaleTimeString();
-
-  } catch(error) {
+    status.className = "status success";
+    status.textContent = "Budget updated from Google Sheets · "+new Date().toLocaleTimeString();
+  } catch (error) {
     console.error(error);
-    status.className="status error";
-    status.textContent="Budget refresh failed: "+error.message;
+    status.className = "status error";
+    status.textContent = "Budget refresh failed: "+error.message;
   } finally {
-    refreshing=false;
-    button.disabled=false;
+    refreshing = false;
+    button.disabled = false;
   }
 }
 
 loadBudget();
 
-document.addEventListener("visibilitychange",()=>{
-  if(!document.hidden)loadBudget();
+document.addEventListener("visibilitychange",() => {
+  if (!document.hidden) loadBudget();
 });
 
-window.addEventListener("pageshow",event=>{
-  if(event.persisted)loadBudget();
+window.addEventListener("pageshow",event => {
+  if (event.persisted) loadBudget();
 });
 
-if("serviceWorker" in navigator) {
-  window.addEventListener("load",()=>{
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load",() => {
     navigator.serviceWorker.register("./sw.js").catch(console.error);
   });
 }
