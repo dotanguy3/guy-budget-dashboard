@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family Budget 2027</title>
-<meta name="theme-color" content="#111b32">
+<meta name="theme-color" content="#14213a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Family Budget">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,44 +20,40 @@
   --text:#19243a;
   --muted:#788397;
   --line:#e9edf3;
-  --green:#15845b;
+  --green:#13865b;
+  --red:#d94747;
 }
 * {box-sizing:border-box}
 body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
+  margin:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   -webkit-font-smoothing:antialiased;
 }
 header {
-  background:var(--navy);
-  color:white;
+  background:var(--navy);color:white;
   padding:22px 20px;
   padding-top:max(22px,env(safe-area-inset-top));
 }
-.header-inner,main {max-width:850px;margin:auto}
+.header-inner,main {max-width:900px;margin:auto}
 .header-inner {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;
 }
 .brand {display:flex;align-items:center;gap:12px}
 .logo {
-  width:46px;height:46px;border-radius:13px;
+  width:45px;height:45px;border-radius:13px;
   display:grid;place-items:center;
   background:#ffffff18;font-size:25px;
 }
-h1 {font-size:20px;margin:0;font-weight:700}
+h1 {font-size:20px;margin:0}
 .subtitle {font-size:12px;color:#bdc8da;margin-top:4px}
 button {
-  border:0;border-radius:10px;padding:10px 14px;
-  background:var(--blue);color:white;
-  font-weight:650;cursor:pointer;
+  border:1px solid #ffffff35;border-radius:9px;
+  padding:10px 13px;background:#ffffff18;
+  color:white;font-weight:650;cursor:pointer;
 }
-button:disabled {opacity:.6}
-main {padding:24px 18px 40px}
+button:disabled {opacity:.5}
+main {padding:23px 18px 40px}
 .card {
   background:white;border:1px solid var(--line);
   border-radius:16px;padding:20px;
@@ -65,7 +61,7 @@ main {padding:24px 18px 40px}
 }
 .hero {
   background:var(--navy);color:white;
-  padding:27px;margin-bottom:14px;
+  padding:26px;margin-bottom:13px;
 }
 .eyebrow {
   font-size:11px;letter-spacing:1px;
@@ -73,75 +69,116 @@ main {padding:24px 18px 40px}
 }
 .total {
   font-size:clamp(38px,8vw,52px);
-  font-weight:750;letter-spacing:-2px;
-  margin:10px 0 3px;
+  font-weight:750;letter-spacing:-2px;margin:9px 0 4px;
 }
-.hero-sub {font-size:13px;color:#bdc8da}
+.hero-sub {font-size:12px;color:#bdc8da}
+.overall-progress {
+  height:10px;background:#ffffff25;
+  border-radius:20px;overflow:hidden;margin-top:18px;
+}
+.overall-fill {height:100%;background:#69d6a6;width:0}
+.overall-stats {
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:15px;margin-top:19px;
+}
+.stat-label {font-size:11px;color:#bdc8da}
+.stat-value {font-size:23px;font-weight:750;margin-top:5px}
 .metrics {
   display:grid;grid-template-columns:1fr 1fr;
-  gap:12px;margin-bottom:16px;
+  gap:12px;margin-bottom:17px;
 }
 .metric-label {font-size:12px;color:var(--muted)}
-.metric-value {font-size:23px;font-weight:750;margin-top:7px}
-.section-title {font-size:16px;font-weight:750;margin:0 0 20px}
-.category-list {display:grid;gap:20px}
-.category {cursor:pointer}
+.metric-value {font-size:22px;font-weight:750;margin-top:6px}
+.section-title {font-size:16px;font-weight:750;margin:0}
+.section-sub {font-size:12px;color:var(--muted);margin-top:5px}
+.category-list {display:grid;gap:12px;margin-top:19px}
+.category {
+  border:1px solid var(--line);border-radius:13px;
+  padding:16px;cursor:pointer;
+  transition:border-color .15s;
+}
+.category:hover {border-color:#aab9f2}
 .category-top {
   display:flex;justify-content:space-between;
-  gap:12px;margin-bottom:8px;font-size:13px;
+  align-items:flex-start;gap:12px;
 }
-.category-name {font-weight:650}
-.category-amount {font-weight:700;font-variant-numeric:tabular-nums}
-.bar {
+.category-name {font-size:14px;font-weight:700}
+.remaining {text-align:right}
+.remaining-value {font-size:17px;font-weight:750}
+.remaining-label {font-size:10px;color:var(--muted);margin-top:2px}
+.progress-track {
   height:9px;background:#edf0f6;
-  border-radius:20px;overflow:hidden;
+  border-radius:20px;overflow:hidden;margin-top:15px;
 }
-.fill {height:100%;background:var(--blue);border-radius:20px}
-.percent {font-size:11px;color:var(--muted);margin-top:5px}
-.category:hover .category-name {color:var(--blue)}
+.progress-fill {
+  height:100%;width:0;background:var(--blue);
+  border-radius:20px;transition:width .3s;
+}
+.progress-fill.over {background:var(--red)}
+.category-stats {
+  display:flex;justify-content:space-between;
+  gap:8px;flex-wrap:wrap;margin-top:9px;
+  font-size:11px;color:var(--muted);
+}
+.category-stats strong {color:var(--text)}
+.category.over {border-color:#f2caca}
+.category.over .remaining-value {color:var(--red)}
+.category.over .remaining-label {color:var(--red)}
+.category.over .progress-fill {background:var(--red)}
+.badge {
+  display:inline-block;padding:4px 8px;
+  border-radius:20px;background:#eef1ff;
+  color:var(--blue);font-size:10px;font-weight:700;
+}
+.badge.over {background:#fff0f0;color:var(--red)}
 .details {margin-top:16px}
 .details-head {
-  display:flex;align-items:center;
-  justify-content:space-between;gap:12px;
-  flex-wrap:wrap;margin-bottom:12px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap;
+  margin-bottom:15px;
 }
-.details-head .section-title {margin:0}
 select {
-  background:white;border:1px solid var(--line);
-  padding:9px 12px;border-radius:9px;
-  color:var(--text);font:inherit;font-size:12px;
+  padding:9px 11px;border:1px solid var(--line);
+  border-radius:9px;background:white;color:var(--text);
+  font:inherit;font-size:12px;
 }
-.table-wrap {overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-wrap {overflow-x:auto}
 table {width:100%;border-collapse:collapse;font-size:13px}
 th,td {
-  padding:13px 8px;border-bottom:1px solid var(--line);
+  padding:12px 8px;border-bottom:1px solid var(--line);
   text-align:right;
 }
 th:first-child,td:first-child {text-align:left}
 th {
-  font-size:10px;text-transform:uppercase;
-  color:var(--muted);letter-spacing:.5px;
+  font-size:10px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.4px;
 }
 td:first-child {font-weight:600}
 tfoot td {font-weight:750;border-bottom:0}
 .status {
   text-align:center;font-size:11px;
-  color:var(--muted);margin:17px 0 0;
+  color:var(--muted);margin:16px 0 0;
 }
-.status.error {color:#c0392b}
+.status.error {color:var(--red)}
 .status.success {color:var(--green)}
+.note {
+  font-size:11px;color:var(--muted);
+  line-height:1.6;text-align:center;margin-top:17px;
+}
 .empty {padding:25px;text-align:center;color:var(--muted)}
 footer {
   text-align:center;padding:20px;
-  font-size:11px;color:var(--muted);
+  color:var(--muted);font-size:11px;
 }
 @media(max-width:500px) {
   main {padding:15px 12px 30px}
   .card {padding:16px}
-  .hero {padding:23px}
-  .metric-value {font-size:21px}
-  th,td {padding:12px 5px;font-size:12px}
-  h1 {font-size:18px}
+  .hero {padding:22px}
+  .category {padding:14px}
+  .category-name {font-size:13px}
+  .remaining-value {font-size:16px}
+  .metric-value {font-size:20px}
+  th,td {padding:11px 5px;font-size:12px}
 }
 </style>
 </head>
@@ -153,7 +190,7 @@ footer {
       <div class="logo">🏠</div>
       <div>
         <h1>Family Budget</h1>
-        <div class="subtitle">Our household expenses · 2027</div>
+        <div class="subtitle">2027 · Budget vs. actual expenses</div>
       </div>
     </div>
     <button id="refreshButton" onclick="loadBudget()">↻ Refresh</button>
@@ -161,25 +198,44 @@ footer {
 </header>
 
 <main>
+
   <section class="card hero">
-    <div class="eyebrow">2027 annual expense budget</div>
-    <div class="total" id="total">—</div>
+    <div class="eyebrow">2027 annual budget</div>
+    <div class="total" id="totalBudget">—</div>
     <div class="hero-sub">Total planned household expenses</div>
+
+    <div class="overall-progress">
+      <div class="overall-fill" id="overallFill"></div>
+    </div>
+
+    <div class="overall-stats">
+      <div>
+        <div class="stat-label">Spent so far</div>
+        <div class="stat-value" id="totalSpent">Not connected</div>
+      </div>
+      <div>
+        <div class="stat-label">Remaining</div>
+        <div class="stat-value" id="totalRemaining">—</div>
+      </div>
+    </div>
   </section>
 
   <section class="metrics">
     <div class="card">
-      <div class="metric-label">Monthly average</div>
-      <div class="metric-value" id="monthly">—</div>
+      <div class="metric-label">Annual budget</div>
+      <div class="metric-value" id="annualMetric">—</div>
     </div>
     <div class="card">
-      <div class="metric-label">Expense categories</div>
-      <div class="metric-value" id="categoryCount">—</div>
+      <div class="metric-label">Actual spending</div>
+      <div class="metric-value" id="spentMetric">—</div>
     </div>
   </section>
 
   <section class="card">
-    <h2 class="section-title">Expenses by category</h2>
+    <h2 class="section-title">Category progress</h2>
+    <div class="section-sub">
+      See how much each category has spent and how much is left.
+    </div>
     <div class="category-list" id="categories">
       <div class="empty">Loading budget...</div>
     </div>
@@ -187,17 +243,21 @@ footer {
 
   <section class="card details">
     <div class="details-head">
-      <h2 class="section-title">Expense details</h2>
+      <div>
+        <h2 class="section-title">Expense breakdown</h2>
+        <div class="section-sub">Annual budget by individual expense</div>
+      </div>
       <select id="filter" onchange="renderItems()">
         <option value="">All categories</option>
       </select>
     </div>
+
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>Expense</th>
-            <th>Annual</th>
+            <th>Budget</th>
             <th>Monthly</th>
           </tr>
         </thead>
@@ -213,18 +273,30 @@ footer {
     </div>
   </section>
 
-  <div class="status" id="status">Connecting to Google Sheets...</div>
+  <div class="status" id="status">
+    Connecting to Google Sheets...
+  </div>
+
+  <div class="note">
+    Budgets are loaded from Google Sheets.
+    Actual expenses will be synchronized with YNAB
+    after the secure connection is configured.
+  </div>
+
 </main>
 
 <footer>Family Budget · 2027</footer>
 
 <script>
-const SHEET_ID = "1GYD4CzfsC0cvErinK4geiJ2Q4Ojt6qqkOUYumWJHupg";
-const SHEET_GID = "0";
+const SHEET_ID =
+  "1GYD4CzfsC0cvErinK4geiJ2Q4Ojt6qqkOUYumWJHupg";
 
 const SHEET_URL =
-  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
 
+// Actual spending remains unavailable until YNAB is securely connected.
+// Values will be positive expense amounts, in the same currency as the budget.
+let actualsByCategory = null;
 let expenses = [];
 let refreshing = false;
 
@@ -232,131 +304,165 @@ const money = n =>
   "$" + Math.round(n).toLocaleString("en-US");
 
 const sum = list =>
-  list.reduce((total,item) => total + item.budget,0);
+  list.reduce((a,x)=>a+x.budget,0);
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g,c => ({
+function escapeHTML(v) {
+  return String(v ?? "").replace(/[&<>"']/g,c=>({
     "&":"&amp;","<":"&lt;",">":"&gt;",
     '"':"&quot;","'":"&#39;"
   })[c]);
 }
 
-// Proper CSV parser: handles commas, quotes and newlines.
 function parseCSV(text) {
-  const rows = [];
-  let row = [];
-  let field = "";
-  let quoted = false;
+  const rows=[];
+  let row=[],field="",quoted=false;
 
   for(let i=0;i<text.length;i++) {
-    const c = text[i];
+    const c=text[i];
 
     if(quoted) {
-      if(c === '"' && text[i+1] === '"') {
-        field += '"';
-        i++;
-      } else if(c === '"') {
-        quoted = false;
-      } else {
-        field += c;
-      }
+      if(c==='"' && text[i+1]==='"') {
+        field+='"';i++;
+      } else if(c==='"') {
+        quoted=false;
+      } else field+=c;
     } else {
-      if(c === '"') quoted = true;
-      else if(c === ",") {
-        row.push(field);
-        field = "";
-      } else if(c === "\n") {
-        row.push(field);
-        rows.push(row);
-        row = [];
-        field = "";
-      } else if(c !== "\r") {
-        field += c;
-      }
+      if(c==='"') quoted=true;
+      else if(c===',') {
+        row.push(field);field="";
+      } else if(c==='\n') {
+        row.push(field);rows.push(row);
+        row=[];field="";
+      } else if(c!=='\r') field+=c;
     }
   }
 
   row.push(field);
-  if(row.some(x => x.trim() !== "")) rows.push(row);
+  if(row.some(x=>x.trim())) rows.push(row);
   return rows;
 }
 
 function parseBudget(csv) {
-  const rows = parseCSV(csv.replace(/^\uFEFF/,""));
-  const result = [];
+  const rows=parseCSV(csv.replace(/^\uFEFF/,""));
+  const result=[];
 
-  // First row contains spreadsheet column headers.
   for(let i=1;i<rows.length;i++) {
-    const r = rows[i];
-    if(r.length < 7) continue;
+    const r=rows[i];
+    if(!r || r.length<7) continue;
 
-    const category = String(r[0] || "").trim();
-    const name = String(r[1] || "").trim();
+    const category=String(r[0]||"").trim();
+    const name=String(r[1]||"").trim();
 
     if(!category || !name) continue;
-
-    // Reject source code, scripts, and malformed data.
-    if(category.length > 45 || name.length > 90) continue;
+    if(category.length>45 || name.length>90) continue;
     if(/[{}<>;]/.test(category)) continue;
     if(/\b(function|prototype|Object|var n=|return)\b/i.test(name)) continue;
 
-    const raw = String(r[6] ?? "")
-      .replace(/[$,\s]/g,"");
-
-    const budget = raw === "" ? 0 : Number(raw);
+    const raw=String(r[6]??"").replace(/[$,\s]/g,"");
+    const budget=raw===""?0:Number(raw);
 
     if(!Number.isFinite(budget)) continue;
 
     result.push({category,name,budget});
   }
 
-  if(!result.length) {
-    throw new Error("No valid 2027 expenses found in columns A, B and G.");
-  }
-
+  if(!result.length) throw new Error("No valid budget rows found.");
   return result;
 }
 
+function getCategoryActual(category) {
+  if(!actualsByCategory) return null;
+  return Number(actualsByCategory[category] ?? 0);
+}
+
 function render() {
-  const categories = [...new Set(expenses.map(x=>x.category))];
-  const total = sum(expenses);
+  const groups=[...new Set(expenses.map(x=>x.category))];
+  const budget=sum(expenses);
 
-  document.getElementById("total").textContent = money(total);
-  document.getElementById("monthly").textContent = money(total/12);
-  document.getElementById("categoryCount").textContent = categories.length;
+  const actualAvailable=actualsByCategory!==null;
 
-  document.getElementById("categories").innerHTML =
-    categories.map(category => {
-      const amount = sum(expenses.filter(x=>x.category===category));
-      const percent = total ? amount/total*100 : 0;
+  const actual=actualAvailable
+    ? groups.reduce((a,c)=>a+(getCategoryActual(c)??0),0)
+    : null;
+
+  const remaining=actualAvailable?budget-actual:null;
+  const percent=actualAvailable && budget>0
+    ? actual/budget*100 : 0;
+
+  document.getElementById("totalBudget").textContent=money(budget);
+  document.getElementById("annualMetric").textContent=money(budget);
+
+  document.getElementById("totalSpent").textContent=
+    actualAvailable?money(actual):"Not connected";
+
+  document.getElementById("spentMetric").textContent=
+    actualAvailable?money(actual):"—";
+
+  document.getElementById("totalRemaining").textContent=
+    actualAvailable?money(remaining):"—";
+
+  document.getElementById("overallFill").style.width=
+    actualAvailable?Math.max(0,Math.min(100,percent))+"%":"0%";
+
+  document.getElementById("categories").innerHTML=
+    groups.map(category=>{
+      const categoryExpenses=expenses.filter(x=>x.category===category);
+      const categoryBudget=sum(categoryExpenses);
+      const spent=getCategoryActual(category);
+      const left=spent===null?null:categoryBudget-spent;
+      const ratio=spent===null?0:
+        (categoryBudget>0?spent/categoryBudget*100:0);
+      const over=left!==null && left<0;
+      const width=spent===null?0:Math.min(100,Math.max(0,ratio));
 
       return `
-        <div class="category" data-category="${escapeHTML(category)}">
+        <div class="category ${over?"over":""}"
+             data-category="${escapeHTML(category)}">
           <div class="category-top">
-            <span class="category-name">${escapeHTML(category)}</span>
-            <span class="category-amount">${money(amount)}</span>
+            <div>
+              <div class="category-name">${escapeHTML(category)}</div>
+              <div style="margin-top:6px">
+                <span class="badge ${over?"over":""}">
+                  ${spent===null?"YNAB not connected":
+                    over?"Over budget":ratio.toFixed(0)+"% spent"}
+                </span>
+              </div>
+            </div>
+            <div class="remaining">
+              <div class="remaining-value">
+                ${left===null?"—":money(Math.abs(left))}
+              </div>
+              <div class="remaining-label">
+                ${left===null?"Actual unavailable":
+                  over?"Over budget":"Remaining"}
+              </div>
+            </div>
           </div>
-          <div class="bar">
-            <div class="fill" style="width:${percent}%"></div>
+
+          <div class="progress-track">
+            <div class="progress-fill ${over?"over":""}"
+                 style="width:${width}%"></div>
           </div>
-          <div class="percent">${percent.toFixed(1)}% of annual budget</div>
+
+          <div class="category-stats">
+            <span>Spent: <strong>${spent===null?"—":money(spent)}</strong></span>
+            <span>Budget: <strong>${money(categoryBudget)}</strong></span>
+          </div>
         </div>`;
     }).join("");
 
-  const filter = document.getElementById("filter");
-  const previous = filter.value;
+  const filter=document.getElementById("filter");
+  const previous=filter.value;
 
-  filter.innerHTML =
-    '<option value="">All categories</option>' +
-    categories.map(c =>
-      `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`
-    ).join("");
+  filter.innerHTML=
+    '<option value="">All categories</option>'+
+    groups.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
 
-  filter.value = categories.includes(previous) ? previous : "";
+  filter.value=groups.includes(previous)?previous:"";
 
-  document.querySelectorAll(".category").forEach(el => {
-    el.onclick = () => {
-      filter.value = el.dataset.category;
+  document.querySelectorAll(".category").forEach(el=>{
+    el.onclick=()=>{
+      filter.value=el.dataset.category;
       renderItems();
       document.querySelector(".details").scrollIntoView({
         behavior:"smooth",block:"start"
@@ -368,96 +474,78 @@ function render() {
 }
 
 function renderItems() {
-  const selected = document.getElementById("filter").value;
-  const list = expenses.filter(x =>
-    !selected || x.category === selected
-  );
+  const selected=document.getElementById("filter").value;
+  const list=expenses.filter(x=>!selected||x.category===selected);
+  const total=sum(list);
 
-  document.getElementById("items").innerHTML =
-    list.map(x => `
-      <tr>
-        <td>${escapeHTML(x.name)}</td>
-        <td>${money(x.budget)}</td>
-        <td>${money(x.budget/12)}</td>
-      </tr>`
-    ).join("");
+  document.getElementById("items").innerHTML=list.map(x=>`
+    <tr>
+      <td>${escapeHTML(x.name)}</td>
+      <td>${money(x.budget)}</td>
+      <td>${money(x.budget/12)}</td>
+    </tr>
+  `).join("");
 
-  const total = sum(list);
-  document.getElementById("filteredTotal").textContent = money(total);
-  document.getElementById("filteredMonthly").textContent = money(total/12);
+  document.getElementById("filteredTotal").textContent=money(total);
+  document.getElementById("filteredMonthly").textContent=money(total/12);
 }
 
 async function loadBudget() {
-  if(refreshing) return;
-  refreshing = true;
+  if(refreshing)return;
+  refreshing=true;
 
-  const status = document.getElementById("status");
-  const button = document.getElementById("refreshButton");
+  const status=document.getElementById("status");
+  const button=document.getElementById("refreshButton");
 
-  button.disabled = true;
-  status.className = "status";
-  status.textContent = "Loading latest spreadsheet data...";
+  button.disabled=true;
+  status.className="status";
+  status.textContent="Refreshing 2027 budget...";
 
   try {
-    const response = await fetch(
-      SHEET_URL + "&_=" + Date.now(),
+    const response=await fetch(
+      SHEET_URL+"&_="+Date.now(),
       {cache:"no-store"}
     );
 
-    if(!response.ok) {
-      throw new Error("Google Sheets returned " + response.status);
+    if(!response.ok) throw new Error("Google Sheets access failed");
+
+    const csv=await response.text();
+
+    if(csv.trimStart().startsWith("<")) {
+      throw new Error("Spreadsheet returned a sign-in page");
     }
 
-    const csv = await response.text();
-
-    if(
-      csv.trimStart().startsWith("<") ||
-      /<!doctype html/i.test(csv)
-    ) {
-      throw new Error("Google returned a sign-in page instead of CSV.");
-    }
-
-    const updated = parseBudget(csv);
-
-    // Replace data only after successful validation.
-    expenses = updated;
+    expenses=parseBudget(csv);
     render();
 
-    status.className = "status success";
-    status.textContent =
-      "Live spreadsheet data · Updated " +
+    status.className="status success";
+    status.textContent=
+      "Budget updated from Google Sheets · "+
       new Date().toLocaleTimeString();
 
   } catch(error) {
     console.error(error);
-
-    status.className = "status error";
-    status.textContent =
-      "Unable to load Google Sheets: " + error.message +
-      (expenses.length ? " · Previous data retained." : "");
-
+    status.className="status error";
+    status.textContent="Budget refresh failed: "+error.message;
   } finally {
-    refreshing = false;
-    button.disabled = false;
+    refreshing=false;
+    button.disabled=false;
   }
 }
 
-// Load on every page visit and when returning to the app.
 loadBudget();
 
-document.addEventListener("visibilitychange",() => {
-  if(!document.hidden) loadBudget();
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden)loadBudget();
 });
 
-window.addEventListener("pageshow",event => {
-  if(event.persisted) loadBudget();
+window.addEventListener("pageshow",event=>{
+  if(event.persisted)loadBudget();
 });
 
-// PWA registration.
 if("serviceWorker" in navigator) {
-  window.addEventListener("load",() => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(console.error);
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
   });
 }
 </script>
