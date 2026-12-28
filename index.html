@@ -113,6 +113,9 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
   .projection-number {font-size:25px}
 
 }
+.category-allowance {border-top:1px solid var(--line);margin-top:13px;padding-top:11px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.allowance-label {font-size:12px;font-weight:650;margin-bottom:4px}
+.allowance-value {font-size:17px;font-weight:800;color:var(--green);white-space:nowrap}
 </style>
 </head>
 
@@ -284,6 +287,16 @@ function getYearProgress() {
 }
 
 
+// Remaining calendar months, including the unelapsed fraction of this month.
+function getRemainingMonths() {
+  const now = new Date();
+  if (now.getFullYear() < YEAR) return 12;
+  if (now.getFullYear() > YEAR) return 0;
+  const month = now.getMonth();
+  const daysInMonth = new Date(YEAR, month + 1, 0).getDate();
+  return 11 - month + (daysInMonth - now.getDate()) / daysInMonth;
+}
+
 function normalizeCategoryName(name) {
   return String(name ?? "")
     .normalize("NFKC")
@@ -360,6 +373,7 @@ function render() {
   const categories = getBudgetCategories();
   const budget = sum(expenses);
   const progress = getYearProgress();
+  const remainingMonths = getRemainingMonths();
   const available = actualsByCategory !== null;
 
   const actual = available
@@ -419,6 +433,9 @@ function render() {
     const over = left !== null && left < 0;
     const forecastOver = forecastDiff !== null && forecastDiff < 0;
 
+    const monthlyAllowance = left !== null && left > 0 && remainingMonths > 0
+      ? left / remainingMonths : null;
+
     const forecastText = forecast === null ? (spent === null ? "Awaiting YNAB" : `Starts January 1, ${YEAR}`) :
       forecastOver ? "Projected over by "+money(-forecastDiff) :
       "Projected under by "+money(forecastDiff);
@@ -430,7 +447,7 @@ function render() {
             <div class="category-name">${escapeHTML(category)}</div>
             <div style="margin-top:7px">
               <span class="pill ${spent===null?"status-neutral":over?"status-bad":"status-good"}">
-                ${spent===null?"YNAB not connected":over?"Over budget":ratio.toFixed(1)+"% spent"}
+                ${spent===null?"YNAB not connected":!Number.isFinite(ratio)?"No budget allocated":ratio.toFixed(1)+"% spent"}
               </span>
             </div>
           </div>
@@ -451,6 +468,14 @@ function render() {
             : `<span class="projection-value">${money(forecast)}</span>
                <span class="pill ${forecastOver?"status-bad":"status-good"}">${forecastText}</span>`}
         </div>
+        ${monthlyAllowance === null ? "" : `
+          <div class="category-allowance">
+            <div>
+              <div class="allowance-label">Monthly spending allowance</div>
+              <div class="projection-label">${Number(remainingMonths.toFixed(2))} months remaining</div>
+            </div>
+            <div class="allowance-value">${money(monthlyAllowance)}/mo</div>
+          </div>`}
       </div>`;
   }).join("");
 
