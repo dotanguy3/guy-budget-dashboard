@@ -116,6 +116,10 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
 .category-allowance {border-top:1px solid var(--line);margin-top:13px;padding-top:11px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .allowance-label {font-size:12px;font-weight:650;margin-bottom:4px}
 .allowance-value {font-size:17px;font-weight:800;color:var(--green);white-space:nowrap}
+.category-picker {margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.category-picker label {font-size:13px;font-weight:750}
+.category-picker select {flex:1;min-width:160px;max-width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit;font-size:16px}
+.category[hidden] {display:none}
 </style>
 </head>
 
@@ -134,6 +138,12 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
 </header>
 
 <main>
+  <div class="card category-picker">
+    <label for="categorySelect">Find a category</label>
+    <select id="categorySelect" onchange="selectCategory()" disabled>
+      <option value="">All categories</option>
+    </select>
+  </div>
   <section class="card hero">
     <div class="eyebrow"><span data-budget-year></span> annual budget</div>
     <div class="total" id="totalBudget">—</div>
@@ -369,6 +379,18 @@ function getBudgetCategories() {
   return [...grouped.values()];
 }
 
+function selectCategory(jump = true) {
+  const selected = document.getElementById("categorySelect").value;
+  const cards = document.querySelectorAll("#categories .category");
+  cards.forEach(card => {
+    card.hidden = selected !== "" && card.dataset.category !== selected;
+  });
+  if (jump && selected) {
+    const card = [...cards].find(card => !card.hidden);
+    if (card) card.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+
 function render() {
   const categories = getBudgetCategories();
   const budget = sum(expenses);
@@ -423,6 +445,15 @@ function render() {
     ? "0%" : Math.min(100,Math.max(0,projected/budget*100))+"%";
   projectionFill.className = "fill"+(difference !== null && difference < 0 ? " over" : "");
 
+  // Keep the selection across refreshes and sort the menu alphabetically.
+  const picker = document.getElementById("categorySelect");
+  const previous = picker.value;
+  picker.innerHTML = '<option value="">All categories</option>' +
+    [...categories].sort((a,b) => a.name.localeCompare(b.name,undefined,{sensitivity:"base"}))
+      .map(({name}) => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join("");
+  picker.value = categories.some(category => category.name === previous) ? previous : "";
+  picker.disabled = categories.length === 0;
+
   // Category cards
   document.getElementById("categories").innerHTML = categories.map(({name:category,budget:categoryBudget}) => {
     const spent = actualFor(category);
@@ -441,7 +472,7 @@ function render() {
       "Projected under by "+money(forecastDiff);
 
     return `
-      <div class="category ${over?"over":""}">
+      <div class="category ${over?"over":""}" data-category="${escapeHTML(category)}">
         <div class="category-top">
           <div>
             <div class="category-name">${escapeHTML(category)}</div>
@@ -478,6 +509,7 @@ function render() {
           </div>`}
       </div>`;
   }).join("");
+  selectCategory(false);
 
 }
 
