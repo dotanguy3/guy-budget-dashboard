@@ -68,8 +68,8 @@ main {padding:23px 18px 40px}
 .fill.over {background:var(--red)}
 .legend,.category-stats {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:11px;color:var(--muted)}
 .category-list {display:grid;gap:11px}
-.category {border:1px solid var(--line);border-radius:13px;padding:16px;cursor:pointer}
-.category:hover {border-color:#aab9f2}
+.category {border:1px solid var(--line);border-radius:13px;padding:16px}
+
 .category.over {border-color:#f2caca}
 .category-top {display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .category-name {font-size:14px;font-weight:750}
@@ -83,16 +83,16 @@ main {padding:23px 18px 40px}
 .category-projection {border-top:1px solid var(--line);margin-top:13px;padding-top:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .projection-label {font-size:11px;color:var(--muted)}
 .projection-value {font-size:13px;font-weight:750}
-.details {margin-top:16px}
-.details-head {align-items:center;margin-bottom:15px}
-select {padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit;font-size:12px}
-.table-wrap {overflow-x:auto;-webkit-overflow-scrolling:touch}
-table {width:100%;border-collapse:collapse;font-size:13px}
-th,td {padding:12px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child {text-align:left}
-th {font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-td:first-child,tfoot td {font-weight:650}
-tfoot td {border-bottom:0}
+
+
+
+
+
+
+
+
+
+
 .status {text-align:center;font-size:11px;color:var(--muted);margin:16px 0 0}
 .status.error {color:var(--red)}
 .status.success {color:var(--green)}
@@ -108,7 +108,7 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
   .remaining-value {font-size:16px}
   .metric-value {font-size:20px}
   .projection-number {font-size:25px}
-  th,td {padding:11px 5px;font-size:12px}
+
 }
 </style>
 </head>
@@ -182,7 +182,7 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
     <div class="section-heading">
       <div>
         <h2 class="section-title">Category progress</h2>
-        <div class="section-sub">Actual spending, remaining budget and projected year-end result</div>
+        <div class="section-sub">Detailed YNAB categories · actual spending, remaining budget and year-end projection</div>
       </div>
     </div>
     <div class="category-list" id="categories">
@@ -190,24 +190,6 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
     </div>
   </section>
 
-  <section class="card details">
-    <div class="details-head">
-      <div>
-        <h2 class="section-title">Expense breakdown</h2>
-        <div class="section-sub">Individual 2027 budget items</div>
-      </div>
-      <select id="filter" onchange="renderItems()">
-        <option value="">All categories</option>
-      </select>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Expense</th><th>Annual budget</th><th>Monthly average</th></tr></thead>
-        <tbody id="items"></tbody>
-        <tfoot><tr><td>Total</td><td id="filteredTotal">—</td><td id="filteredMonthly">—</td></tr></tfoot>
-      </table>
-    </div>
-  </section>
 
   <div class="status" id="status">Connecting to Google Sheets...</div>
   <div class="note">
@@ -362,14 +344,25 @@ function statusFor(projected,budget) {
     : ["On track","status-good"];
 }
 
+function getBudgetCategories() {
+  const grouped = new Map();
+  for (const item of expenses) {
+    const key = normalizeCategoryName(item.name);
+    if (!key) continue;
+    if (!grouped.has(key)) grouped.set(key, {name:item.name, budget:0});
+    grouped.get(key).budget += item.budget;
+  }
+  return [...grouped.values()];
+}
+
 function render() {
-  const categories = [...new Set(expenses.map(item => item.category))];
+  const categories = getBudgetCategories();
   const budget = sum(expenses);
   const progress = getYearProgress();
   const available = actualsByCategory !== null;
 
   const actual = available
-    ? categories.reduce((total,category) => total + actualFor(category),0)
+    ? categories.reduce((total,category) => total + actualFor(category.name),0)
     : null;
 
   const remaining = actual === null ? null : budget-actual;
@@ -413,8 +406,7 @@ function render() {
   projectionFill.className = "fill"+(difference !== null && difference < 0 ? " over" : "");
 
   // Category cards
-  document.getElementById("categories").innerHTML = categories.map(category => {
-    const categoryBudget = sum(expenses.filter(item => item.category === category));
+  document.getElementById("categories").innerHTML = categories.map(({name:category,budget:categoryBudget}) => {
     const spent = actualFor(category);
     const left = spent === null ? null : categoryBudget-spent;
     const ratio = spent === null ? null : categoryBudget > 0 ? spent/categoryBudget*100 : (spent > 0 ? Infinity : 0);
@@ -423,12 +415,12 @@ function render() {
     const over = left !== null && left < 0;
     const forecastOver = forecastDiff !== null && forecastDiff < 0;
 
-    const forecastText = forecast === null ? "Awaiting YNAB" :
+    const forecastText = forecast === null ? (spent === null ? "Awaiting YNAB" : "Starts January 1, 2027") :
       forecastOver ? "Projected over by "+money(-forecastDiff) :
       "Projected under by "+money(forecastDiff);
 
     return `
-      <div class="category ${over?"over":""}" data-category="${escapeHTML(category)}">
+      <div class="category ${over?"over":""}">
         <div class="category-top">
           <div>
             <div class="category-name">${escapeHTML(category)}</div>
@@ -443,7 +435,7 @@ function render() {
             <div class="remaining-label">${left===null?"Actual unavailable":over?"Over budget":"Budget remaining"}</div>
           </div>
         </div>
-        <div class="track"><div class="progress-fill ${over?"over":""}" style="width:${ratio===null||!Number.isFinite(ratio)?0:Math.max(0,Math.min(100,ratio))}%"></div></div>
+        <div class="track"><div class="progress-fill ${over?"over":""}" style="width:${ratio===null?0:Math.max(0,Math.min(100,ratio))}%"></div></div>
         <div class="category-stats">
           <span>Spent: <strong>${spent===null?"—":money(spent)}</strong></span>
           <span>Budget: <strong>${money(categoryBudget)}</strong></span>
@@ -458,38 +450,6 @@ function render() {
       </div>`;
   }).join("");
 
-  // Category filter
-  const filter = document.getElementById("filter");
-  const previous = filter.value;
-  filter.innerHTML = '<option value="">All categories</option>'+
-    categories.map(category => `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`).join("");
-  filter.value = categories.includes(previous) ? previous : "";
-
-  document.querySelectorAll(".category").forEach(element => {
-    element.onclick = () => {
-      filter.value = element.dataset.category;
-      renderItems();
-      document.querySelector(".details").scrollIntoView({behavior:"smooth",block:"start"});
-    };
-  });
-
-  renderItems();
-}
-
-function renderItems() {
-  const selected = document.getElementById("filter").value;
-  const items = expenses.filter(item => !selected || item.category === selected);
-  const total = sum(items);
-
-  document.getElementById("items").innerHTML = items.map(item => `
-    <tr>
-      <td>${escapeHTML(item.name)}</td>
-      <td>${money(item.budget)}</td>
-      <td>${money(item.budget/12)}</td>
-    </tr>`).join("");
-
-  document.getElementById("filteredTotal").textContent = money(total);
-  document.getElementById("filteredMonthly").textContent = money(total/12);
 }
 
 async function loadBudget() {
