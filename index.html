@@ -300,10 +300,44 @@ function getYearProgress() {
   return {started:true,elapsed,total:daysInYear,fraction:elapsed/daysInYear};
 }
 
+
+function normalizeCategoryName(name) {
+  return String(name ?? "")
+    .normalize("NFKC")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase();
+}
+
+function getNormalizedActuals() {
+  if (actualsByCategory === null) return null;
+
+  const normalized = {};
+
+  for (const [name, amount] of Object.entries(actualsByCategory)) {
+    const key = normalizeCategoryName(name);
+
+    // These are not budget expense categories.
+    if (
+      key === "uncategorized" ||
+      key === "inflow: ready to assign"
+    ) {
+      continue;
+    }
+
+    normalized[key] = (normalized[key] || 0) + Number(amount || 0);
+  }
+
+  return normalized;
+}
+
 function actualFor(category) {
   if (actualsByCategory === null) return null;
-  return Number(actualsByCategory[category] ?? 0);
+
+  const normalized = getNormalizedActuals();
+  return normalized[normalizeCategoryName(category)] ?? 0;
 }
+
 
 function projectionFor(actual, progress) {
   return actual === null || !progress.started
