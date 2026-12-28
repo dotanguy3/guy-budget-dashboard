@@ -212,8 +212,8 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
   <div class="status" id="status">Connecting to Google Sheets...</div>
   <div class="note">
     Budget data loads automatically from Google Sheets.
-    Actual spending and projections will become available once the secure YNAB connection is configured.
-    Projections are estimates based on year-to-date spending, not guarantees.
+    Actual spending comes from the secure YNAB connection.
+    Projections use spending since January 1, not a rolling average, and are estimates rather than guarantees.
   </div>
 </main>
 
@@ -223,9 +223,10 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
 const SHEET_ID = "1GYD4CzfsC0cvErinK4geiJ2Q4Ojt6qqkOUYumWJHupg";
 const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
 
-// YNAB will populate this object later.
-// Category names must exactly match the spreadsheet.
-// Example: { "Food": 12000, "Kids": 9000 }
+// Your deployed Cloudflare Worker endpoint.
+const YNAB_API_URL = "https://guys-budget-api.dotanguy.workers.dev/api/actuals";
+
+// Populated securely by the Cloudflare Worker. Category names match the sheet.
 let actualsByCategory = null;
 let expenses = [];
 let refreshing = false;
@@ -467,8 +468,29 @@ async function loadBudget() {
     expenses = parseBudget(csv);
     render();
 
-    status.className = "status success";
-    status.textContent = "Budget updated from Google Sheets · "+new Date().toLocaleTimeString();
+    if (YNAB_API_URL.includes("YOUR-WORKER-NAME")) {
+      status.className = "status";
+      status.textContent = "Google Sheets budget loaded · YNAB connection not configured yet";
+    } else {
+      status.className = "status";
+      status.textContent = "Budget loaded · Connecting to YNAB...";
+      try {
+        const ynabResponse = await fetch(YNAB_API_URL, {cache:"no-store"});
+        const ynabData = await ynabResponse.json();
+        if (!ynabResponse.ok) {
+          throw new Error(ynabData.error || "YNAB request failed ("+ynabResponse.status+")");
+        }
+        actualsByCategory = ynabData.actualsByCategory || {};
+        render();
+        status.className = "status success";
+        status.textContent = "Google Sheets + YNAB updated · "+new Date().toLocaleTimeString();
+      } catch (ynabError) {
+        actualsByCategory = null;
+        render();
+        status.className = "status error";
+        status.textContent = "Budget loaded, but YNAB connection failed: "+ynabError.message;
+      }
+    }
   } catch (error) {
     console.error(error);
     status.className = "status error";
