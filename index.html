@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Family Budget">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Family Budget 2027</title>
+<title>Family Budget</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 
@@ -123,7 +123,7 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
       <div class="logo">🏠</div>
       <div>
         <h1>Family Budget</h1>
-        <div class="subtitle">2027 · Budget vs. actual expenses</div>
+        <div class="subtitle"><span data-budget-year></span> · Budget vs. actual expenses</div>
       </div>
     </div>
     <button id="refreshButton" onclick="loadBudget()">↻ Refresh</button>
@@ -132,7 +132,7 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
 
 <main>
   <section class="card hero">
-    <div class="eyebrow">2027 annual budget</div>
+    <div class="eyebrow"><span data-budget-year></span> annual budget</div>
     <div class="total" id="totalBudget">—</div>
     <div class="hero-sub">Total planned household expenses</div>
     <div class="hero-progress"><div class="hero-fill" id="overallFill"></div></div>
@@ -152,7 +152,7 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
     </div>
     <div class="projection-total">
       <div>
-        <div class="metric-label">Projected 2027 expenses</div>
+        <div class="metric-label">Projected <span data-budget-year></span> expenses</div>
         <div class="projection-number" id="projectedTotal">—</div>
       </div>
       <div class="projection-difference">
@@ -189,9 +189,20 @@ footer {text-align:center;padding:20px;color:var(--muted);font-size:11px}
   </div>
 </main>
 
-<footer>Family Budget · 2027</footer>
+<footer>Family Budget · <span data-budget-year></span></footer>
 
 <script>
+// Change this one constant to switch the default dashboard year.
+const DEFAULT_YEAR = 2027;
+const requestedYear = new URLSearchParams(window.location.search).get("year");
+const YEAR = requestedYear && /^(19|20|21)\d{2}$/.test(requestedYear)
+  ? Number(requestedYear) : DEFAULT_YEAR;
+
+document.title = `Family Budget ${YEAR}`;
+document.querySelectorAll("[data-budget-year]").forEach(el => {
+  el.textContent = YEAR;
+});
+
 const SHEET_ID = "1GYD4CzfsC0cvErinK4geiJ2Q4Ojt6qqkOUYumWJHupg";
 const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
 
@@ -233,7 +244,7 @@ function parseCSV(text) {
   return rows;
 }
 
-// Spreadsheet columns: A = category, B = expense, G = 2027 budget.
+// Spreadsheet columns: A = category, B = expense, G = planned annual budget (shared across selected years).
 function parseBudget(csv) {
   const rows = parseCSV(csv.replace(/^\uFEFF/, ""));
   const result = [];
@@ -252,15 +263,15 @@ function parseBudget(csv) {
     result.push({category,name,budget});
   }
 
-  if (!result.length) throw new Error("No valid 2027 budget rows found.");
+  if (!result.length) throw new Error("No valid annual budget rows found.");
   return result;
 }
 
 function getYearProgress() {
-  const start = new Date(2027,0,1);
-  const end = new Date(2028,0,1);
+  const start = Date.UTC(YEAR,0,1);
+  const end = Date.UTC(YEAR+1,0,1);
   const today = new Date();
-  const current = new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  const current = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
   const daysInYear = Math.round((end-start)/86400000);
 
   if (current < start) return {started:false,elapsed:0,total:daysInYear,fraction:0};
@@ -391,7 +402,7 @@ function render() {
   document.getElementById("projectionBudget").textContent = money(budget);
   document.getElementById("projectionDays").textContent = progress.started
     ? `${progress.elapsed} of ${progress.total} days`
-    : "Starts January 1, 2027";
+    : `Starts January 1, ${YEAR}`;
 
   const projectionFill = document.getElementById("projectionFill");
   projectionFill.style.width = projected === null || budget <= 0
@@ -408,7 +419,7 @@ function render() {
     const over = left !== null && left < 0;
     const forecastOver = forecastDiff !== null && forecastDiff < 0;
 
-    const forecastText = forecast === null ? (spent === null ? "Awaiting YNAB" : "Starts January 1, 2027") :
+    const forecastText = forecast === null ? (spent === null ? "Awaiting YNAB" : `Starts January 1, ${YEAR}`) :
       forecastOver ? "Projected over by "+money(-forecastDiff) :
       "Projected under by "+money(forecastDiff);
 
@@ -453,7 +464,7 @@ async function loadBudget() {
   const button = document.getElementById("refreshButton");
   button.disabled = true;
   status.className = "status";
-  status.textContent = "Refreshing 2027 budget...";
+  status.textContent = `Refreshing ${YEAR} budget...`;
 
   try {
     const response = await fetch(SHEET_URL+"&_="+Date.now(),{cache:"no-store"});
@@ -472,10 +483,15 @@ async function loadBudget() {
       status.className = "status";
       status.textContent = "Budget loaded · Connecting to YNAB...";
       try {
-        const ynabResponse = await fetch(YNAB_API_URL, {cache:"no-store"});
+        const actualsURL = new URL(YNAB_API_URL);
+        actualsURL.searchParams.set("year", YEAR);
+        const ynabResponse = await fetch(actualsURL, {cache:"no-store"});
         const ynabData = await ynabResponse.json();
         if (!ynabResponse.ok) {
           throw new Error(ynabData.error || "YNAB request failed ("+ynabResponse.status+")");
+        }
+        if (ynabData.year !== YEAR) {
+          throw new Error("Worker returned an unexpected year. Deploy the updated Worker.");
         }
         actualsByCategory = ynabData.actualsByCategory || {};
         console.group("🔍 YNAB Dashboard Diagnostics");
