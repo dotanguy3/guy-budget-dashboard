@@ -335,7 +335,17 @@ function actualFor(category) {
   if (actualsByCategory === null) return null;
 
   const normalized = getNormalizedActuals();
-  return normalized[normalizeCategoryName(category)] ?? 0;
+  const normalizedCat = normalizeCategoryName(category);
+  
+  console.log("Category lookup:", {
+    budgetCategory: category,
+    normalized: normalized,
+    normalizedCat: normalizedCat,
+    matchedYNABCategory: Object.keys(normalized)
+      .find(k => k === normalizedCat)
+  });
+  
+  return normalized[normalizedCat] ?? 0;  
 }
 
 
@@ -515,6 +525,19 @@ async function loadBudget() {
           throw new Error(ynabData.error || "YNAB request failed ("+ynabResponse.status+")");
         }
         actualsByCategory = ynabData.actualsByCategory || {};
+        console.group("🔍 YNAB Dashboard Diagnostics");
+
+        console.log("Full YNAB response:", ynabData);
+        console.log("YNAB categories:", Object.keys(actualsByCategory));
+        
+        console.table(
+          Object.entries(actualsByCategory).map(([category, amount]) => ({
+            category,
+            actual: amount
+          }))
+        );
+        
+        console.groupEnd();
         render();
         status.className = "status success";
         status.textContent = "Google Sheets + YNAB updated · "+new Date().toLocaleTimeString();
